@@ -1,0 +1,142 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.1.0.json",
+  "version": "v1.1.0",
+  "entity": {
+    "type": "individual",
+    "role": "owner",
+    "name": "Shobhit Gupta",
+    "email": "sg511@snu.edu.in",
+    "description": "I am Shobhit Gupta, an engineer and researcher based in India. For 12 years I have built and run large cloud services at four top global technology companies, in site reliability, observability, incident response and platform operations. I hold a Master's in Software Systems from BITS Pilani (2020) and I am a PhD scholar in Computer Science and Engineering at Shiv Nadar Institution of Eminence, supervised by Dr. Suchi Kumari.\n\nMy work asks a question every on-call engineer faces: when is the monitoring evidence behind an alert, or behind an AI root-cause tool, good enough to trust? Three of my first-author papers on it are accepted (ACM SAC 2027, IEEE ICOIN 2027, ACM IKDD CODS 2026). Each ships as an open package, MIT for code and CC BY 4.0 for data, that recomputes every number in its paper from the included data and stops with an error if a single value differs:\n\n- github.com/Shobhit10/sac2027-survivorship-bias-alerting (doi.org/10.5281/zenodo.24842391)\n- github.com/Shobhit10/no-fault-still-a-suspect (doi.org/10.5281/zenodo.24582933)\n- github.com/Shobhit10/cods2026-concurrent-fault-rca\n\nI want monitoring tools held to that standard, and I start with my own. This grant turns two of these releases into tools engineers can install and use: silencecheck, an alert-rule checker, and fouroutcome, a test harness for root-cause tools. I maintain them as an individual, part-time, about 8 hours every week alongside my job and my PhD, and I will post on the FOSS United forum at every milestone and at least once a quarter.\n\nThe tools stay free and open after the grant. I plan to fund their upkeep through paid evidence reviews built on them.",
+    "webpageUrl": {
+      "url": "https://github.com/Shobhit10"
+    }
+  },
+  "projects": [
+    {
+      "guid": "silencecheck",
+      "name": "silencecheck, an evidence checker for Prometheus alert rules",
+      "description": "When a metric stops arriving, many alert rules report that the problem is fixed. A rule that pools latency over all replicas sees only the replicas still sending data. If the slow ones go silent, the pooled value looks healthy and the alert resolves while users are still waiting.\n\nI measured this on live Kubernetes testbeds. Rules shaped like public ones reported a false recovery in 42 of 42 telemetry-loss trials, and in one trial an incident stayed wrongly closed for 9.5 minutes (ACM SAC 2027).\n\nsilencecheck is the static checker from that study. It reads plain Prometheus rule files offline, flags every rule whose alert can resolve because evidence went missing rather than because the problem ended, and points to the part of the expression that creates the risk. On 8,311 public alerting rules it flagged 27.0%, with precision 0.915 and recall 0.977 against a protocol-locked reference. The release also ships a runtime guard written as plain Prometheus rules, which resolved falsely in 0 of 55 live loss trials. In a pilot this month on two tagged versions of three popular public rule packs (2,209 rule evaluations), 14 of the 348 changed rules (4.02%) gained a new flag between versions: ordinary upgrades bring the risk in.\n\npromtool checks syntax and runs the unit tests you write. pint checks rules for many problems, including whether the series a query uses exist on a live server right now. silencecheck asks a different question: what will this rule report later, if its inputs stop arriving? It needs no server and sends no data anywhere.\n\nThere are no outside users yet. The grant pays for the step from research code to a tool: a one-command install, a plain-language report, JSON output and exit codes for CI, worked examples on public rule packs, and an open call for feedback.\n\nCode MIT, data CC BY 4.0.",
+      "webpageUrl": {
+        "url": "https://github.com/Shobhit10/sac2027-survivorship-bias-alerting"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/Shobhit10/sac2027-survivorship-bias-alerting"
+      },
+      "licenses": [
+        "spdx:MIT",
+        "spdx:CC-BY-4.0"
+      ],
+      "tags": [
+        "devops",
+        "developer-tools",
+        "cloud",
+        "server",
+        "software-engineering",
+        "observability",
+        "monitoring",
+        "alerting",
+        "prometheus",
+        "site-reliability"
+      ]
+    },
+    {
+      "guid": "fouroutcome",
+      "name": "fouroutcome, a four-outcome test harness for root-cause analysis tools",
+      "description": "A root-cause tool should be able to say \"there is no incident\" or \"the data cannot tell\". Most cannot. They return a ranked list of suspects every time they are called, and most benchmarks only score where the true cause sits in that list.\n\nI tested this directly. The audited metric root-cause rankers named a suspect in all 645 live calls and all 910 benchmark calls in which no fault existed at all (IEEE ICOIN 2027). When a service's data stopped arriving, they silently dropped that service instead of flagging the gap.\n\nfouroutcome scores a tool on four outcomes instead of one: Localized (named the right cause), No-Incident (correctly said nothing is wrong), Insufficient-Evidence (correctly said the data cannot support an answer) and Unresolved. Labels come from certified records the tool never sees. The harness also reports what declining costs, because a tool that declines more often also withholds some correct answers. That trade-off should be visible, not hidden.\n\nThe release has the method as a small Python package, the live experiment harness, 272 exported telemetry windows, 14 unit tests, and scripts that recompute every number in the paper in about 10 seconds, on live deployments and the public RCAEval benchmark. A companion package from my ACM IKDD CODS 2026 paper adds labelled two-fault cases, where both true causes reached a published ranker's top two in only 3 of 30 cases.\n\nThere are no outside users yet. The grant turns the harness into a stable tool that any root-cause method can plug into: a standalone release, adapters for two open baselines, a short guide for adding your own tool, and open test packs for no-fault, missing-data and two-fault cases.\n\nCode MIT, data CC BY 4.0. Archived at doi.org/10.5281/zenodo.24582933.",
+      "webpageUrl": {
+        "url": "https://doi.org/10.5281/zenodo.24582933"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/Shobhit10/no-fault-still-a-suspect"
+      },
+      "licenses": [
+        "spdx:MIT",
+        "spdx:CC-BY-4.0"
+      ],
+      "tags": [
+        "artificial-intelligence",
+        "machine-learning",
+        "devops",
+        "developer-tools",
+        "data-science",
+        "science",
+        "observability",
+        "root-cause-analysis",
+        "benchmark",
+        "microservices"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "bank-in",
+        "type": "bank",
+        "address": "",
+        "description": "Bank transfer to an account in India. Details shared privately on request."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "m1-silencecheck-1-0",
+        "status": "active",
+        "name": "M1 silencecheck 1.0 for maintainers",
+        "description": "Target 31 March 2027 if the grant starts on 1 February 2027. silencecheck 1.0 as a pip-installable package in its own repository; one command that checks a folder of Prometheus rule files and prints a plain-language report; JSON output and exit codes for CI; docs with three worked examples on public rule packs; tests in CI; a tagged release; a call for feedback on the FOSS United forum. Done means a stranger can install it and check their own rules in under ten minutes using only the README.",
+        "amount": 90000,
+        "currency": "INR",
+        "frequency": "one-time",
+        "channels": [
+          "bank-in"
+        ]
+      },
+      {
+        "guid": "m2-fouroutcome-1-0",
+        "status": "active",
+        "name": "M2 fouroutcome harness 1.0",
+        "description": "Target 31 May 2027. The four-outcome scorer as a standalone Python package with a stable interface; adapters for two open root-cause baselines; a short guide for plugging in any other tool; reports that show all four outcomes, coverage and the cost of declining side by side; tests in CI; a tagged release. Done means someone can score their own root-cause method on the included windows without reading the paper.",
+        "amount": 90000,
+        "currency": "INR",
+        "frequency": "one-time",
+        "channels": [
+          "bank-in"
+        ]
+      },
+      {
+        "guid": "m3-test-packs-1-0",
+        "status": "active",
+        "name": "M3 Open test packs 1.0",
+        "description": "Target 31 July 2027. Openly licensed packs of labelled telemetry windows for three hard cases that ordinary benchmarks skip: no fault at all, missing telemetry, and two simultaneous faults. Each pack has a data card (how it was made, what the labels mean, known limits), checksums, a one-command rerun script and a DOI archive. Built only from public data, synthetic data or my own testbeds.",
+        "amount": 70000,
+        "currency": "INR",
+        "frequency": "one-time",
+        "channels": [
+          "bank-in"
+        ]
+      },
+      {
+        "guid": "m4-public-reports",
+        "status": "active",
+        "name": "M4 Two reproducible public reports",
+        "description": "Target 30 September 2027. Report 1 runs silencecheck on public alert-rule collections and offers fixes upstream to their maintainers. Report 2 scores open root-cause baselines on the M3 test packs with the M2 harness. Maintainers get the draft and 21 days to check facts before anything is published. Every number in both reports reruns from one script. I will also propose a talk on the results to IndiaFOSS.",
+        "amount": 70000,
+        "currency": "INR",
+        "frequency": "one-time",
+        "channels": [
+          "bank-in"
+        ]
+      },
+      {
+        "guid": "infra-ci-test-clusters",
+        "status": "active",
+        "name": "Infra for CI and short-lived test clusters",
+        "description": "February to September 2027. CI minutes and short-lived cloud test clusters for live telemetry-loss trials, created for each run and deleted right after it. Partner credits in place of cash work equally well.",
+        "amount": 30000,
+        "currency": "INR",
+        "frequency": "one-time",
+        "channels": [
+          "bank-in"
+        ]
+      }
+    ]
+  }
+}
